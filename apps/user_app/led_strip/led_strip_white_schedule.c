@@ -29,9 +29,9 @@ void led_strip_white_schedule(void)
 		// 流星灯当前是关闭的，跑关机对应的模式，不根据模式索引进行调节  
 		meteor_light_mode_ptr = &led_strip_white_anim_pwr_off; 
 		WS2812FX_setSegment_colorOptions(
-			LED_STRIP_WHITE_SEG_INDEX,	// 第 x 段
+			LED_STRIP_WHITE_SEG_INDEX,	 // 第 x 段
 			LED_STRIP_WHITE_STAR_INDEX, // 起始位置
-			LED_STRIP_WHITE_LEN - 1,	// 结束位置
+			LED_STRIP_WHITE_STOP_INDEX, // 结束位置（不要写成 LED_STRIP_WHITE_LEN - 1，见 led_strip_driver.h）
 			meteor_light_mode_ptr,		// 效果
 			BLACK,						// 颜色
 			led_strip_white.speed,		// 速度
@@ -149,7 +149,7 @@ void led_strip_white_schedule(void)
 	WS2812FX_setSegment_colorOptions(
 		LED_STRIP_WHITE_SEG_INDEX,	// 第 x 段
 		LED_STRIP_WHITE_STAR_INDEX, // 起始位置
-		LED_STRIP_WHITE_LEN - 1,	// 结束位置
+		LED_STRIP_WHITE_STOP_INDEX, // 结束位置（不要写成 LED_STRIP_WHITE_LEN - 1，见 led_strip_driver.h）
 		meteor_light_mode_ptr,		// 效果
 		WHITE,						// 颜色
 		led_strip_white.speed,		// 速度

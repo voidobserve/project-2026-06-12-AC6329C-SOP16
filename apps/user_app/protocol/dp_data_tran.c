@@ -798,7 +798,12 @@ void parse_zd_data(unsigned char *buf, u8 buf_len)
             //        (u16)fc_effect.dream_scene.seg_size);
 #endif
 
-            // 包含多段不同颜色的跳变模式和渐变模式，由于RGB灯串一共只有6个灯，这里将颜色段设置为1
+            /*
+                 APP 兼容用的老参数：早期 RGB 灯串只有 6 颗时，APP 会把多段模式（0x02 多段渐变 /
+                 0x0A 多色渐变）的 seg_size 下发成 5，灯串上根本放不下 5 段，所以强制成 1。
+                 现在 PA7 已确认带 12 颗（2026-12-04），但为了不改动现有观感，这里仍按 1 处理；
+                 要改成真正的 5 段，需客户确认后连同 APP 一起调。
+            */
             if ((fc_effect.dream_scene.change_type == 0x02 ||
                  fc_effect.dream_scene.change_type == 0x0A) &&
                 fc_effect.dream_scene.seg_size == 0x05) {

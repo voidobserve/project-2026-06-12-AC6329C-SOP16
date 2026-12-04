@@ -824,19 +824,29 @@ void __led_strip_rgb_schedule_in_light_music__(void)
 	u16 speed;
 	u8 options;
 
+	/*
+		声控四档沿用 Auto Light 工程（2026-09-21）的实现，
+		与 fc_effect.music.m 一一对应：0 渐变 / 1 呼吸 / 2 跳变 / 3 频闪。
+		（函数名里的 static/twinkle 是单颗七彩灯时代的叫法，对外一律用上面的名称）
+		旧的四档（星空/彩虹闪烁/频谱生长/彩虹滚动）已由
+		RGB_SOUND_LEGACY_ENABLE = 0 屏蔽，见 led_strip_rgb_anim.c。
+		default 分支回落到"频闪"：参考工程里 default 是 break（效果指针为 NULL，
+		WS2812FX_service() 调空指针会跑飞），这里必须给一个有效函数。
+	*/
 	switch (fc_effect.music.m)
 	{
 	case 0:
-		mode = &led_strip_rgb_anim_sound_control_star;
+		mode = &colorful_lights_sound_gradual_max_brightness;
 		break;
 	case 1:
-		mode = &led_strip_rgb_anim_sound_control_rainbow_flash;
+		mode = &colorful_lights_sound_breath_max_brightness;
 		break;
 	case 2:
-		mode = &led_strip_rgb_anim_sound_control_feq_rise;
+		mode = &colorful_lights_sound_static_max_brightness;
 		break;
+	case 3:
 	default:
-		mode = &led_strip_rgb_anim_sound_control_music_energy;
+		mode = &colorful_lights_sound_twinkle_max_brightness;
 		break;
 	}
 
@@ -928,13 +938,13 @@ void meteor_period_sub(void)
 void led_strip_rgb_schedule_set_mode(mode_ptr mode, u16 speed, u8 option)
 {
 	WS2812FX_setSegment_colorOptions(
-		LED_STRIP_RGB_SEG_INDEX,						  // 第0段
-		LED_STRIP_RGB_STAR_INDEX,						  // 起始位置
-		LED_STRIP_RGB_STAR_INDEX + LED_STRIP_RGB_LEN - 1, // 结束位置
-		mode,											  // 效果
-		0,												  // 颜色
-		speed,											  // 速度
-		option);										  // 选项，这里像素点大小：3 REVERSE决定方向
+		LED_STRIP_RGB_SEG_INDEX,   // 第0段
+		LED_STRIP_RGB_STAR_INDEX,  // 起始位置
+		LED_STRIP_RGB_STOP_INDEX,  // 结束位置（与白光段同一套宏，避免手算）
+		mode,					   // 效果
+		0,						   // 颜色
+		speed,					   // 速度
+		option);				   // 选项，这里像素点大小：3 REVERSE决定方向
 
 	WS2812FX_set_coloQty(LED_STRIP_RGB_SEG_INDEX, fc_effect.dream_scene.c_n);
 	ls_set_colors(

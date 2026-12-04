@@ -3,6 +3,7 @@
 
 // RBG幻彩灯带，头文件
 #include "typedef.h"
+#include "user_include.h" // RGB_SOUND_LEGACY_ENABLE
 
 // 检查是否触发了声控：
 #define __LED_STRIP_RGB_GET_SOUND_TRIGGER__() get_sound_triggered_by_led_strip_rgb()
@@ -52,11 +53,14 @@ u16 led_strip_rgb_anim_multi_superposition(void);
 
 u16 led_strip_rgb_anim_fireworks(void);
 
+/* 旧的四档声控动画：已停用（RGB_SOUND_LEGACY_ENABLE = 0），定义见 led_strip_rgb_anim.c */
+#if RGB_SOUND_LEGACY_ENABLE
 u16 led_strip_rgb_anim_sound_control_star(void);
 uint16_t led_strip_rgb_anim_sound_control_rainbow_flash(void);
 void __led_strip_rgb_anim_sound_control_feq_rise_set__(u8 percent);
 uint16_t led_strip_rgb_anim_sound_control_feq_rise(void);
 uint16_t led_strip_rgb_anim_sound_control_music_energy(void);
+#endif
 
 u16 led_strip_rgb_anim_pwr_off(void);
 

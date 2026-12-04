@@ -4,6 +4,7 @@
 #include "led_strip_driver.h"
 #include "ws2812fx_tool.h"
 #include "Adafruit_NeoPixel.H"
+#include "user_include.h"
 
 volatile music_fs_t m_fs = {
 	.rise_tag = 40,
@@ -1082,6 +1083,19 @@ u16 led_strip_rgb_anim_when_adjust_sequence(void)
 	return 1000;
 }
 
+/*
+	以下四档声控动画（星空 / 彩虹闪烁 / 频谱生长 / 彩虹滚动）已停用：
+	声控改由 Auto Light 工程（2026-09-21）的四档实现
+	（colorful_lights_sound_*_max_brightness，见 ws2812fx_effect.c），
+	调度入口在 led_strip_rgb_schedule.c 的 __led_strip_rgb_schedule_in_light_music__()。
+
+	保留代码只为对照与回退：把 user_config.h 的 RGB_SOUND_LEGACY_ENABLE 改回 1
+	即可恢复（同时要改回调度里的四个函数指针）。
+	频谱生长用到的 m_fs 也只在下面这段里使用，停用后它是"定义了但没人读"的全局，
+	不影响其他动画。
+*/
+#if RGB_SOUND_LEGACY_ENABLE
+
 // 星空效果，由声控信号触发，更多星星，闪烁速度更快
 u16 led_strip_rgb_anim_sound_control_star(void)
 {
@@ -1308,6 +1322,8 @@ uint16_t led_strip_rgb_anim_sound_control_music_energy(void)
 
 	return (sp_en);
 }
+
+#endif /* RGB_SOUND_LEGACY_ENABLE */
 
 // RGB 关闭时，对应的动画
 u16 led_strip_rgb_anim_pwr_off(void)

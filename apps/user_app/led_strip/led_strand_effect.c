@@ -1034,14 +1034,16 @@ void ls_meteor_stat_effect(void)
     }
 
     WS2812FX_stop();
+    /* 注意：本函数整体在 #if 0 里，不会被编译。若要启用，第 1 个参数必须先改成
+       LED_STRIP_WHITE_SEG_INDEX（现在写的是 STAR_INDEX=12，会越界 _segments[]，最多 10 段）。 */
     WS2812FX_setSegment_colorOptions(
-        LED_STRIP_WHITE_STAR_INDEX,  // 第 x 段
-        LED_STRIP_WHITE_STAR_INDEX,  // 起始位置
-        LED_STRIP_WHITE_LEN - 1,     // 结束位置
-        meteor_light_mode_ptr,       // 效果
-        WHITE,                       // 颜色
-        fc_effect.star_speed,        // 速度
-        opt);                        // 选项
+        LED_STRIP_WHITE_STAR_INDEX,      // 第 x 段（应为 LED_STRIP_WHITE_SEG_INDEX）
+        LED_STRIP_WHITE_STAR_INDEX,      // 起始位置
+        LED_STRIP_WHITE_STOP_INDEX,      // 结束位置
+        meteor_light_mode_ptr,           // 效果
+        WHITE,                           // 颜色
+        fc_effect.star_speed,            // 速度
+        opt);                            // 选项
     WS2812FX_resetSegmentRuntime(1); // 重置流星灯所在的段运行时参数
     WS2812FX_running_flag_set();
     os_taskq_post("msg_task", 1, MSG_USER_SAVE_INFO);

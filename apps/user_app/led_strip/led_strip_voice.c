@@ -276,26 +276,34 @@ void sound_handle(void)
                 if (DEVICE_ON == fc_effect.on_off_flag &&
                     fc_effect.Now_state == IS_light_music)
                 {
-                    // 如果七彩灯处于声控模式，会进入这里
+                    // RGB 幻彩灯处于声控模式，会进入这里。
+                    // colorful_lights_sound_*（Auto Light 的四档）读"七彩灯"标志；
+                    // led_strip_rgb_anim_sound_control_*（旧的四档）读 led_strip_rgb 标志。
+                    // 两个都置位，日后切 RGB_SOUND_LEGACY_ENABLE 不用再动这里。
+                    flag_sound_triggered_in_colorful_lights = 1;
                     flag_sound_triggered_in_led_strip_rgb = 1;
-                    // WS2812FX_triggered_by_colorful_lights();
                     WS2812FX_triggered_by_led_strip_rgb();
                 }
             }
 
             if (adc > adc_sum_avrg)
             {
+#if RGB_SOUND_LEGACY_ENABLE
                 if (fc_effect.Now_state == IS_light_music &&
                     fc_effect.music.m == 2)
                 {
                     /*
                         处于声控模式，并且正在跑
                         led_strip_rgb_anim_sound_control_feq_rise 模式(动画)
+                        —— 该动画已停用（RGB_SOUND_LEGACY_ENABLE = 0），
+                        现在的 m=2 是"跳变"档（colorful_lights_sound_static_max_brightness），
+                        它只需要触发标志，不需要幅度。
                     */
                     __led_strip_rgb_anim_sound_control_feq_rise_set__(
                         (adc - adc_sum_avrg) * 100 * fc_effect.music.s /
                         100 / adc_sum_avrg);
                 }
+#endif /* RGB_SOUND_LEGACY_ENABLE */
             }
         }
     }
