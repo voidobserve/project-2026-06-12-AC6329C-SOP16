@@ -22,6 +22,7 @@
 #define MAX_MUSIC_EFFECT_NUMBER (12)
 #endif
 
+#if 0
 // 效果数据初始化
 void fc_data_init(void)
 {
@@ -99,6 +100,7 @@ void fc_data_init(void)
     fc_effect.base_ins.sensitivity = 85; // 电机声控模式下，对应的灵敏度
     // fc_effect.base_ins.sensitivity = 100; // 电机声控模式下，对应的灵敏度
 }
+#endif
 
 // void OpenMortor(void);
 // static u8 tk = 0;

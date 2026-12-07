@@ -21,4 +21,9 @@ void motor_sound_sensitivity_sub(void);
 u8 get_sound_triggered_by_led_strip_white(void);
 u8 get_sound_triggered_by_led_strip_rgb(void);
 
+void sound_handle(void);
+/* 声控排查打印：由 led_task（main_while）每 10ms 调一次。
+   没有定义 SOUND_DEBUG_PRINT 时是空函数，可以一直留着。 */
+void sound_debug_print_if_ready(void);
+
 #endif

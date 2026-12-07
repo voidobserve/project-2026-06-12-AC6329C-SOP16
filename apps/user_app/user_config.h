@@ -25,4 +25,20 @@
 */
 #define RGB_SOUND_LEGACY_ENABLE 0
 
+/*
+    声控排查打印：USER_DEBUG_ENABLE 的**子开关**。
+
+    - 总开关 USER_DEBUG_ENABLE = 0 时，这里自动变成 0，发布版关总开关即可，
+      不存在"忘了关 [SND] 打印"的风险；
+    - 总开关为 1 时，本开关默认 1；只想安静调试、不要每秒一行 [SND] 时把它改成 0 即可。
+
+    作用：每秒输出一行 [SND]（ADC 量程/峰值/均值/触发阈值/当前模式），
+    以及开机一行 [BOOT] 和 [VM] 快照。只打印，不改变任何判定逻辑。
+*/
+#if USER_DEBUG_ENABLE
+#define SOUND_DEBUG_PRINT 1
+#else
+#define SOUND_DEBUG_PRINT 0
+#endif
+
 #endif

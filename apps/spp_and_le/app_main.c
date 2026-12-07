@@ -40,6 +40,8 @@
 
 #include "Adafruit_NeoPixel.H"
 #include "led_strip_rgb_schedule.h"
+#include "led_strip_white_schedule.h"
+#include "../../../apps/user_app/led_strip/led_strip_voice.h"
 
 // OS_SEM LED_TASK_SEM;
 
@@ -383,6 +385,9 @@ void main_while(void)
 
         rf24_key_handle();
 
+        // 声控排查打印：定时器只累加，真正的 printf 放在这里（线程里），见 led_strip_voice.c
+        sound_debug_print_if_ready();
+
 
         // 测试主循环执行时间
         // {
@@ -505,6 +510,27 @@ void my_main(void)
  
     led_strip_rgb_schedule();  
     led_strip_white_schedule();
+
+#if SOUND_DEBUG_PRINT
+    /*
+        声控排查用的一次性开机快照：看 VM 里恢复出来的到底是哪个模式、灵敏度多少。
+        如果这行之后又出现一次同样的 [BOOT]，说明板子在跑的过程中复位了（可能是踩内存）。
+    */
+    printf("\r\n[BOOT] %s %s\r\n", __DATE__, __TIME__);
+    printf("[BOOT] state=%d music.m=%u music.s=%u on_off=%u seq=%u led_num=%u\r\n",
+           (int)fc_effect.Now_state,
+           (u16)fc_effect.music.m,
+           (u16)fc_effect.music.s,
+           (u16)fc_effect.on_off_flag,
+           (u16)fc_effect.sequence,
+           (u16)fc_effect.led_num);
+    printf("[BOOT] white: open=%u mode=%u speed=%u sens=%u period=%u\r\n",
+           (u16)led_strip_white.is_dev_open,
+           (u16)led_strip_white.mode_index,
+           (u16)led_strip_white.speed,
+           (u16)led_strip_white.sensitivity,
+           (u16)led_strip_white.period);
+#endif
 
     sys_s_hi_timer_add(NULL, WS2812_circle_task, 10); // 10ms
     task_create(ble_notify_task, NULL, "usr_ble_task");

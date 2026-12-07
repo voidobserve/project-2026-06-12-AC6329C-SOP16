@@ -2,6 +2,7 @@
 #include "system/includes.h"
 #include "syscfg_id.h"
 #include "save_flash.h" 
+#include "user_include.h"
 
 #define FLASH_CRC_DATA 0xC5
 
@@ -10,6 +11,12 @@ static volatile u8 flag_is_enable_count_down = 0;
 static volatile u8 flag_is_enable_to_save = 0; // 标志位，是否使能了保存
 
 volatile save_flash_t save_data;
+
+#if SOUND_DEBUG_PRINT
+/* 1 = VM 里读到了有效数据（长度对 + header 对）；0 = 走的是出厂默认值。
+   给 [SND] 每秒打印用：这样即使抓不到开机那几行 [VM]/[BOOT]，也能判断状态来源。 */
+u8 vm_data_valid = 0;
+#endif
 
 /*******************************************************************************************************
 **函数名：上电读取FLASH里保存的指令数据
@@ -32,6 +39,15 @@ void read_flash_device_status_init(void)
         // printf("read save info error \n");
         memset((u8 *)&save_data, 0, sizeof(save_flash_t));
     }
+
+#if SOUND_DEBUG_PRINT
+    /* read = 实际读到的字节数，need = 结构体应有字节数；不一致就是 memset 成全 0，
+       header 也就不是 0xC5，会走"第一次上电"的默认值分支。 */
+    printf("[VM] read=%d need=%u header=0x%02x\r\n",
+           ret, (u16)sizeof(save_flash_t), save_data.header);
+    vm_data_valid =
+        ((ret == sizeof(save_flash_t)) && (save_data.header == FLASH_CRC_DATA)) ? 1 : 0;
+#endif
 
     if (save_data.header != FLASH_CRC_DATA) // 第一次上电
     {
@@ -95,6 +111,7 @@ void save_user_data_area3(void)
     save_data.header = FLASH_CRC_DATA; // 表示数据有效
 
     memcpy((u8 *)(&save_data.fc_save), (u8 *)(&fc_effect), sizeof(fc_effect_t));
+    memcpy((u8 *)(&save_data.led_strip_white), (u8 *)(&led_strip_white), sizeof(led_strip_white_t));
 #if RF_433_LEARN_ENABLE
     save_data.rf_433_addr = rf_433_addr_get();
 #endif
