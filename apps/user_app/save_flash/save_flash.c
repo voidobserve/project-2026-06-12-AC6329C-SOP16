@@ -30,8 +30,8 @@ u8 vm_data_valid = 0;
 /*
     恢复参数时的兜底检查。
 
-    VM 里可能是老固件写的，或曾被"只存 fc_save、没存 led_strip_white"的版本污染成全 0
-    （见 docs/05 §4-19）。这些字段一旦是 0：
+    VM 里可能是老固件写的，或曾被"只存 fc_save、没存 led_strip_white"的版本污染成全 0。
+    这些字段一旦是 0：
       - sensitivity = 0        → 声控判据恒不成立，有声也永不触发；
       - mode_index = 0         → 白光不跑任何档位；
       - speed/period_cnt = 0   → 动画周期算不出来。

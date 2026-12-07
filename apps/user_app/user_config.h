@@ -1,7 +1,7 @@
 #ifndef __USER_CONFIG_H__ 
 #define __USER_CONFIG_H__
 
-#define USER_DEBUG_ENABLE 1
+#define USER_DEBUG_ENABLE 0
 
 /*
     声控（IS_light_music / fc_effect.music.m）四档模式的实现选择：

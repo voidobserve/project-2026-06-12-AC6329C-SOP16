@@ -435,7 +435,7 @@ void sound_handle(void)
             /*
                 白光：用自己的灵敏度（led_strip_white.sensitivity）判。
                 注意不能再把它当成 RGB 的门槛——两路灵敏度各自独立，
-                否则白光灵敏度一旦被写成 0，RGB 声控也跟着失效（docs/05 §4-19）。
+                否则白光灵敏度一旦被写成 0，RGB 声控也会跟着永不触发。
             */
             if (DEVICE_ON == led_strip_white.is_dev_open &&
                 (15 == led_strip_white.mode_index ||
