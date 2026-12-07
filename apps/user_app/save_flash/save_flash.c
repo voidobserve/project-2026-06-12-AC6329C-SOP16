@@ -27,6 +27,56 @@ u8 vm_data_valid = 0;
 **版  本：
 **修改日期：
 *******************************************************************************************************/
+/*
+    恢复参数时的兜底检查。
+
+    VM 里可能是老固件写的，或曾被"只存 fc_save、没存 led_strip_white"的版本污染成全 0
+    （见 docs/05 §4-19）。这些字段一旦是 0：
+      - sensitivity = 0        → 声控判据恒不成立，有声也永不触发；
+      - mode_index = 0         → 白光不跑任何档位；
+      - speed/period_cnt = 0   → 动画周期算不出来。
+    现象极难查，所以读回来先做一次范围检查。
+*/
+static void restore_param_guard(void)
+{
+    if ((0 == led_strip_white.sensitivity) || (led_strip_white.sensitivity > 100))
+    {
+        led_strip_white.sensitivity = 85;
+    }
+    if ((led_strip_white.mode_index < 1) || (led_strip_white.mode_index > 16))
+    {
+        led_strip_white.mode_index = 1;
+    }
+    if ((0 == led_strip_white.app_speed) || (led_strip_white.app_speed > 100))
+    {
+        led_strip_white.app_speed = 50;
+    }
+    if (0 == led_strip_white.speed)
+    {
+        led_strip_white.speed = (u16)((u32)330 * led_strip_white.app_speed / 100);
+    }
+    if (0 == led_strip_white.period)
+    {
+        led_strip_white.period = 2;
+    }
+    if (0 == led_strip_white.period_cnt)
+    {
+        led_strip_white.period_cnt = led_strip_white.period * 1000;
+    }
+    if ((0 == fc_effect.music.s) || (fc_effect.music.s > 100))
+    {
+        fc_effect.music.s = 85;
+    }
+    if (fc_effect.music.m > 3)
+    {
+        fc_effect.music.m = 0;
+    }
+    if (fc_effect.Now_state > COLORFUL_LIGHTS_STATIC)
+    {
+        fc_effect.Now_state = IS_STATIC;
+    }
+}
+
 void read_flash_device_status_init(void)
 {
     int ret = 0;
@@ -66,6 +116,8 @@ void read_flash_device_status_init(void)
             (u8 *)(&led_strip_white),
             (u8 *)(&save_data.led_strip_white),
             sizeof(led_strip_white_t));
+
+        restore_param_guard(); // 脏 VM / 老固件的兜底，见上
     }
 
     // 每次上电，默认打开幻彩灯和流星灯

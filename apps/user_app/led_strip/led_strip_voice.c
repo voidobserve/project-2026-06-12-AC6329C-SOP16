@@ -432,35 +432,38 @@ void sound_handle(void)
         {
             u32 adc_sum_avrg = adc_sum / adc_sum_n;
 
-            if (adc * led_strip_white.sensitivity / 100 > adc_sum_avrg)
+            /*
+                白光：用自己的灵敏度（led_strip_white.sensitivity）判。
+                注意不能再把它当成 RGB 的门槛——两路灵敏度各自独立，
+                否则白光灵敏度一旦被写成 0，RGB 声控也跟着失效（docs/05 §4-19）。
+            */
+            if (DEVICE_ON == led_strip_white.is_dev_open &&
+                (15 == led_strip_white.mode_index ||
+                 16 == led_strip_white.mode_index) &&
+                (adc * led_strip_white.sensitivity / 100 > adc_sum_avrg))
             {
-                // 如果流星灯在声控模式，并且触发了声控
-                if (DEVICE_ON == led_strip_white.is_dev_open &&
-                    (15 == led_strip_white.mode_index ||
-                     16 == led_strip_white.mode_index))
-                {
-                    // 如果流星灯处于声控模式，会进入这里
-                    flag_sound_triggered_in_led_strip_white = 1;
-                    WS2812FX_triggered_by_led_strip_white();
+                // 如果流星灯处于声控模式，会进入这里
+                flag_sound_triggered_in_led_strip_white = 1;
+                WS2812FX_triggered_by_led_strip_white();
 #if SOUND_DEBUG_PRINT
-                    sound_stats_trigger(0);
+                sound_stats_trigger(0);
 #endif
-                }
+            }
 
-                if (DEVICE_ON == fc_effect.on_off_flag &&
-                    fc_effect.Now_state == IS_light_music)
-                {
-                    // RGB 幻彩灯处于声控模式，会进入这里。
-                    // colorful_lights_sound_*（Auto Light 的四档）读"七彩灯"标志；
-                    // led_strip_rgb_anim_sound_control_*（旧的四档）读 led_strip_rgb 标志。
-                    // 两个都置位，日后切 RGB_SOUND_LEGACY_ENABLE 不用再动这里。
-                    flag_sound_triggered_in_colorful_lights = 1;
-                    flag_sound_triggered_in_led_strip_rgb = 1;
-                    WS2812FX_triggered_by_led_strip_rgb();
+            // RGB：只认 music.s（外层已判过）
+            if (DEVICE_ON == fc_effect.on_off_flag &&
+                fc_effect.Now_state == IS_light_music)
+            {
+                // RGB 幻彩灯处于声控模式，会进入这里。
+                // colorful_lights_sound_*（Auto Light 的四档）读"七彩灯"标志；
+                // led_strip_rgb_anim_sound_control_*（旧的四档）读 led_strip_rgb 标志。
+                // 两个都置位，日后切 RGB_SOUND_LEGACY_ENABLE 不用再动这里。
+                flag_sound_triggered_in_colorful_lights = 1;
+                flag_sound_triggered_in_led_strip_rgb = 1;
+                WS2812FX_triggered_by_led_strip_rgb();
 #if SOUND_DEBUG_PRINT
-                    sound_stats_trigger(1);
+                sound_stats_trigger(1);
 #endif
-                }
             }
 
             if (adc > adc_sum_avrg)
