@@ -36,7 +36,7 @@
     以及开机一行 [BOOT] 和 [VM] 快照。只打印，不改变任何判定逻辑。
 */
 #if USER_DEBUG_ENABLE
-#define SOUND_DEBUG_PRINT 1
+#define SOUND_DEBUG_PRINT 0
 #else
 #define SOUND_DEBUG_PRINT 0
 #endif

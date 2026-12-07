@@ -376,6 +376,19 @@ void user_timer_init(void)
 #include "led_strip_driver.h"
 #include "hardware.h"
 
+void WS2812_circle_task(void)
+{
+    extern void meteor_period_sub(void);
+    meteor_period_sub();
+
+    sound_handle();
+    run_tick_per_10ms();
+    WS2812FX_service();
+    // printf("WS2812_circle_task\n");
+
+    dot_runningh_handle();
+}
+
 void main_while(void)
 { 
     while (1)
@@ -387,7 +400,7 @@ void main_while(void)
 
         // 声控排查打印：定时器只累加，真正的 printf 放在这里（线程里），见 led_strip_voice.c
         sound_debug_print_if_ready();
-
+        WS2812_circle_task();
 
         // 测试主循环执行时间
         // {
@@ -455,18 +468,7 @@ void user_msg_handle_task(void)
     } // while (1)
 }
 
-void WS2812_circle_task(void)
-{
-    extern void meteor_period_sub(void);
-    meteor_period_sub();
 
-    sound_handle();
-    run_tick_per_10ms();
-    WS2812FX_service();
-    // printf("WS2812_circle_task\n");
-
-    dot_runningh_handle();
-}
 
 // void motor_task(void)
 // {
@@ -532,7 +534,7 @@ void my_main(void)
            (u16)led_strip_white.period);
 #endif
 
-    sys_s_hi_timer_add(NULL, WS2812_circle_task, 10); // 10ms
+    // sys_s_hi_timer_add(NULL, WS2812_circle_task, 10); // 10ms
     task_create(ble_notify_task, NULL, "usr_ble_task");
     task_create(user_msg_handle_task, NULL, "msg_task");
     /*

@@ -22,7 +22,7 @@
 
 1. 所有灯效状态都在一个全局结构体 `fc_effect`（另有白光的 `led_strip_white`），改灯效本质是改这两个结构体再调调度函数。
 2. 命令只有两个来源：**BLE APP**（写 `fff1` 特征 → `parse_led_strip_data()`）和 **2.4G 遥控**（`rf24_key_handle()`，跑在 `main_while` 里）。
-3. 出光只有一条路：10ms 定时器 → `WS2812FX_service()` → 段回调 → `Adafruit_NeoPixel_show()` → `ws281x_show()` → LEDC0(PA7)/LEDC1(PA2)。
+3. 出光只有一条路：`main_while`（`led_task`）约 10ms 一轮 → `WS2812FX_service()` → 段回调 → `Adafruit_NeoPixel_show()` → `ws281x_show()` → LEDC0(PA7)/LEDC1(PA2)。
 
 ---
 
