@@ -1,13 +1,19 @@
-# ========== 工程私有目录（不纳入版本管理） ==========
+# ============================================================
+# 工程私有目录（不纳入版本管理）
+# ============================================================
 .agents/
 .obsidian/
 
-# ========== 编译中间产物 ==========
+# ============================================================
+# 编译中间产物
+# ============================================================
 # 目标文件 / 依赖 / 临时文件
 *.o
 *.obj
 *.d
 *.TMP
+*.depend
+*.layout
 
 # 构建输出目录（CodeBlocks: obj/ ；Makefile: objs/）
 obj/
@@ -17,14 +23,26 @@ objs/
 *.elf
 *.elf.*
 *.map
-*.lst
 *.bc
 sdk.ld
-
-# 预构建生成的符号列表
 sdk_used_list.used
 sdk_used_list.used-*
 
-# 例外：保留 SDK 参考反汇编
+# 反汇编清单：sdk.lst 每次编译都会重新生成；
+# rom.lst 是 SDK 参考资料，要留在版本库里
+*.lst
 !cpu/bd19/tools/rom.lst
 
+# ============================================================
+# 打包 / 下载产物（winmk.bat、ufw_maker、isd_download 生成）
+# 注意：不要用 *.bin 一刀切——bd19loader.bin、ex_mcu.bin、p11_code.bin
+#       这些是 SDK 自带的下载器资源，必须留在版本库里
+# ============================================================
+cpu/bd19/tools/app.bin
+cpu/bd19/tools/data_code.bin
+cpu/bd19/tools/sdk.elf.objs.txt
+cpu/bd19/tools/sdk.elf.resolution.txt
+cpu/bd19/tools/download/data_trans/*.bin
+cpu/bd19/tools/download/data_trans/*.fw
+cpu/bd19/tools/download/data_trans/*.ufw
+cpu/bd19/tools/download/data_trans/download.bat
